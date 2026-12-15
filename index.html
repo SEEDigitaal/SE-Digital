@@ -1,0 +1,1490 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SE Digital — Digital Stock &amp; FX Exchange | Founder: Steven Kennedy</title>
+  <style>
+    :root {
+      --bg-primary: #090d14;
+      --bg-secondary: #0f1521;
+      --bg-tertiary: #151d2e;
+      --bg-hover: #1b253a;
+      --border-color: #1f2b42;
+      --text-primary: #e6edf7;
+      --text-secondary: #8b9bb4;
+      --text-muted: #56657e;
+      --accent-blue: #3b82f6;
+      --accent-cyan: #06b6d4;
+      --green: #10b981;
+      --green-bg: rgba(16, 185, 129, 0.12);
+      --red: #ef4444;
+      --red-bg: rgba(239, 68, 68, 0.12);
+      --gold: #f59e0b;
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --font-mono: 'JetBrains Mono', 'Fira Code', 'SFMono-Regular', Consolas, monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg-primary);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      font-size: 13px;
+    }
+
+    /* Header & Brand */
+    header {
+      background: var(--bg-secondary);
+      border-bottom: 1px solid var(--border-color);
+      padding: 8px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-shrink: 0;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .logo-svg {
+      width: 34px;
+      height: 34px;
+      flex-shrink: 0;
+    }
+
+    .brand-text h1 {
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .badge-exchange {
+      font-size: 10px;
+      background: linear-gradient(135deg, rgba(59,130,246,0.2), rgba(6,182,212,0.2));
+      border: 1px solid rgba(6,182,212,0.4);
+      color: var(--accent-cyan);
+      padding: 1px 6px;
+      border-radius: 4px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+    }
+
+    .brand-text p {
+      font-size: 11px;
+      color: var(--text-secondary);
+      margin-top: 1px;
+    }
+
+    .brand-text p span {
+      color: var(--accent-cyan);
+      font-weight: 600;
+    }
+
+    .header-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .search-box {
+      position: relative;
+    }
+
+    .search-box input {
+      background: var(--bg-primary);
+      border: 1px solid var(--border-color);
+      color: var(--text-primary);
+      padding: 6px 10px 6px 28px;
+      border-radius: 6px;
+      font-size: 12px;
+      width: 190px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .search-box input:focus {
+      border-color: var(--accent-blue);
+    }
+
+    .search-box svg {
+      position: absolute;
+      left: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 14px;
+      height: 14px;
+      color: var(--text-muted);
+    }
+
+    .pill-group {
+      display: flex;
+      background: var(--bg-primary);
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      padding: 2px;
+    }
+
+    .pill-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-secondary);
+      padding: 4px 10px;
+      border-radius: 4px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .pill-btn.active {
+      background: var(--bg-tertiary);
+      color: #fff;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.4);
+    }
+
+    .live-btn {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--green-bg);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      color: var(--green);
+      padding: 5px 10px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .live-btn.paused {
+      background: var(--red-bg);
+      border-color: rgba(239, 68, 68, 0.35);
+      color: var(--red);
+    }
+
+    .pulse-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: currentColor;
+      animation: pulse 1.5s infinite;
+    }
+
+    .live-btn.paused .pulse-dot {
+      animation: none;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.85); }
+    }
+
+    /* Ticker Tape */
+    .ticker-wrap {
+      background: #070a10;
+      border-bottom: 1px solid var(--border-color);
+      height: 28px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      flex-shrink: 0;
+    }
+
+    .ticker-track {
+      display: flex;
+      white-space: nowrap;
+      animation: marquee 38s linear infinite;
+    }
+
+    .ticker-wrap:hover .ticker-track {
+      animation-play-state: paused;
+    }
+
+    @keyframes marquee {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+
+    .ticker-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 0 18px;
+      border-right: 1px solid var(--border-color);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      cursor: pointer;
+    }
+
+    .ticker-item:hover {
+      background: var(--bg-secondary);
+    }
+
+    /* Main Workspace Grid */
+    .workspace {
+      display: grid;
+      grid-template-columns: 310px 1fr 310px;
+      flex: 1;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    @media (max-width: 1150px) {
+      .workspace {
+        grid-template-columns: 270px 1fr;
+      }
+      .right-panel {
+        display: none;
+      }
+    }
+
+    @media (max-width: 780px) {
+      body {
+        height: auto;
+        overflow: auto;
+      }
+      .workspace {
+        grid-template-columns: 1fr;
+        overflow: visible;
+      }
+      .right-panel {
+        display: flex;
+      }
+    }
+
+    /* Left Watchlist */
+    .panel {
+      background: var(--bg-secondary);
+      border-right: 1px solid var(--border-color);
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+
+    .right-panel {
+      border-right: none;
+      border-left: 1px solid var(--border-color);
+    }
+
+    .panel-header {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-secondary);
+      background: rgba(15, 21, 33, 0.9);
+    }
+
+    .watchlist-scroll {
+      flex: 1;
+      overflow-y: auto;
+    }
+
+    .watchlist-scroll::-webkit-scrollbar,
+    .tape-scroll::-webkit-scrollbar {
+      width: 5px;
+    }
+
+    .watchlist-scroll::-webkit-scrollbar-thumb,
+    .tape-scroll::-webkit-scrollbar-thumb {
+      background: var(--border-color);
+      border-radius: 3px;
+    }
+
+    .asset-row {
+      display: grid;
+      grid-template-columns: 1.1fr 64px 0.9fr;
+      align-items: center;
+      padding: 10px 12px;
+      border-bottom: 1px solid rgba(31, 43, 66, 0.55);
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    .asset-row:hover {
+      background: var(--bg-hover);
+    }
+
+    .asset-row.selected {
+      background: var(--bg-tertiary);
+      border-left: 3px solid var(--accent-cyan);
+      padding-left: 9px;
+    }
+
+    .asset-sym {
+      font-weight: 700;
+      color: #fff;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .asset-tag {
+      font-size: 9px;
+      padding: 1px 4px;
+      border-radius: 3px;
+      background: var(--bg-primary);
+      color: var(--text-secondary);
+      border: 1px solid var(--border-color);
+      font-weight: 600;
+    }
+
+    .asset-name {
+      font-size: 11px;
+      color: var(--text-secondary);
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 120px;
+    }
+
+    .asset-price-col {
+      text-align: right;
+      font-family: var(--font-mono);
+    }
+
+    .asset-price {
+      font-weight: 600;
+      font-size: 12.5px;
+      padding: 1px 4px;
+      border-radius: 3px;
+      transition: background-color 0.25s;
+    }
+
+    .flash-up {
+      background-color: rgba(16, 185, 129, 0.35) !important;
+    }
+
+    .flash-down {
+      background-color: rgba(239, 68, 68, 0.35) !important;
+    }
+
+    .asset-chg {
+      font-size: 11px;
+      margin-top: 2px;
+    }
+
+    .up { color: var(--green); }
+    .down { color: var(--red); }
+
+    /* Center Chart Area */
+    .center-stage {
+      display: flex;
+      flex-direction: column;
+      background: var(--bg-primary);
+      min-width: 0;
+      min-height: 0;
+    }
+
+    .asset-banner {
+      padding: 12px 18px;
+      background: var(--bg-secondary);
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .banner-title {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+    }
+
+    .banner-title h2 {
+      font-size: 20px;
+      font-weight: 800;
+      color: #fff;
+    }
+
+    .banner-title span {
+      color: var(--text-secondary);
+      font-size: 12px;
+    }
+
+    .banner-metrics {
+      display: flex;
+      gap: 18px;
+      flex-wrap: wrap;
+    }
+
+    .metric-box {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .metric-label {
+      font-size: 10px;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      letter-spacing: 0.05em;
+    }
+
+    .metric-val {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 600;
+      margin-top: 2px;
+    }
+
+    .chart-toolbar {
+      padding: 8px 18px;
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      background: #0c111b;
+    }
+
+    .toolbar-left, .toolbar-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .ohlc-readout {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-secondary);
+      display: flex;
+      gap: 10px;
+    }
+
+    .ohlc-readout b {
+      color: var(--text-primary);
+      font-weight: 600;
+    }
+
+    .canvas-container {
+      flex: 1;
+      position: relative;
+      min-height: 320px;
+      width: 100%;
+    }
+
+    canvas#marketChart {
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: crosshair;
+    }
+
+    /* Right Panel: Order Book, Tape, Calculator */
+    .ob-section {
+      padding: 8px 12px;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .ob-header-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      font-size: 10px;
+      color: var(--text-muted);
+      padding-bottom: 4px;
+      font-family: var(--font-mono);
+    }
+
+    .ob-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      padding: 2.5px 4px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .ob-depth {
+      position: absolute;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      z-index: -1;
+      opacity: 0.16;
+    }
+
+    .ob-spread {
+      text-align: center;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      padding: 5px 0;
+      margin: 4px 0;
+      background: var(--bg-primary);
+      border-top: 1px solid var(--border-color);
+      border-bottom: 1px solid var(--border-color);
+      color: var(--accent-cyan);
+      font-weight: 600;
+    }
+
+    .tape-scroll {
+      height: 145px;
+      overflow-y: auto;
+      padding: 4px 12px;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .tape-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      padding: 2px 0;
+    }
+
+    /* Calculator */
+    .calc-box {
+      padding: 12px;
+      background: #0c111b;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .calc-row {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .calc-row label {
+      font-size: 11px;
+      color: var(--text-secondary);
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .calc-row input {
+      background: var(--bg-primary);
+      border: 1px solid var(--border-color);
+      color: #fff;
+      padding: 7px 10px;
+      border-radius: 5px;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      outline: none;
+    }
+
+    .calc-row input:focus {
+      border-color: var(--accent-cyan);
+    }
+
+    .calc-result {
+      background: var(--bg-tertiary);
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      padding: 8px 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--font-mono);
+    }
+
+    .order-btns {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 2px;
+    }
+
+    .btn-buy, .btn-sell {
+      border: none;
+      padding: 8px;
+      border-radius: 5px;
+      font-weight: 700;
+      font-size: 12px;
+      cursor: pointer;
+      color: #fff;
+      transition: opacity 0.15s;
+    }
+
+    .btn-buy { background: var(--green); }
+    .btn-sell { background: var(--red); }
+    .btn-buy:hover, .btn-sell:hover { opacity: 0.9; }
+
+    /* Footer */
+    footer {
+      background: #070a10;
+      border-top: 1px solid var(--border-color);
+      padding: 5px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      color: var(--text-secondary);
+      font-family: var(--font-mono);
+      flex-shrink: 0;
+    }
+
+    .footer-group {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .status-ok {
+      color: var(--green);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 38px;
+      right: 20px;
+      background: var(--bg-tertiary);
+      border: 1px solid var(--accent-cyan);
+      color: #fff;
+      padding: 10px 14px;
+      border-radius: 6px;
+      font-size: 12px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.6);
+      z-index: 999;
+      opacity: 0;
+      transform: translateY(10px);
+      transition: all 0.25s;
+      pointer-events: none;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header>
+    <div class="brand">
+      <svg class="logo-svg" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect width="40" height="40" rx="8" fill="#131c2e" stroke="#263654" stroke-width="1.5"/>
+        <path d="M18 11H11.5C10.1 11 9 12.1 9 13.5V16.5C9 17.9 10.1 19 11.5 19H15.5C16.9 19 18 20.1 18 21.5V25.5C18 26.9 16.9 28 15.5 28H9" stroke="#06b6d4" stroke-width="2.6" stroke-linecap="round"/>
+        <path d="M31 11H23V28H31M23 19.5H29.5" stroke="#3b82f6" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <div class="brand-text">
+        <h1>SE DIGITAL <span class="badge-exchange">EXCHANGE TERMINAL</span></h1>
+        <p>Digital Stock &amp; FX Exchange &bull; Founder: <span>Steven Kennedy</span></p>
+      </div>
+    </div>
+
+    <div class="header-controls">
+      <div class="search-box">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+        </svg>
+        <input type="text" id="searchInput" placeholder="Filter ticker or company..." />
+      </div>
+
+      <div class="pill-group" id="categoryFilter">
+        <button class="pill-btn active" data-cat="ALL">All Assets</button>
+        <button class="pill-btn" data-cat="FX">Currencies (FX)</button>
+        <button class="pill-btn" data-cat="EQ">Companies (Stocks)</button>
+      </div>
+
+      <div class="pill-group" id="speedControl">
+        <button class="pill-btn active" data-speed="1000">1x</button>
+        <button class="pill-btn" data-speed="500">2x</button>
+        <button class="pill-btn" data-speed="200">5x</button>
+      </div>
+
+      <button class="live-btn" id="liveToggle">
+        <span class="pulse-dot"></span>
+        <span id="liveLabel">LIVE FEED</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Live Scrolling Ticker -->
+  <div class="ticker-wrap">
+    <div class="ticker-track" id="tickerTrack"></div>
+  </div>
+
+  <!-- Main 3-Column Terminal Workspace -->
+  <div class="workspace">
+    <!-- Left Watchlist -->
+    <aside class="panel">
+      <div class="panel-header">
+        <span>Market Watchlist</span>
+        <span id="assetCount">12 Instruments</span>
+      </div>
+      <div class="watchlist-scroll" id="watchlistContainer"></div>
+    </aside>
+
+    <!-- Center Chart & Metrics -->
+    <main class="center-stage">
+      <div class="asset-banner">
+        <div class="banner-title">
+          <h2 id="activeSymbol">EUR/USD</h2>
+          <span id="activeName">Euro / US Dollar &bull; Spot FX</span>
+        </div>
+        <div class="banner-metrics">
+          <div class="metric-box">
+            <span class="metric-label">Last Price</span>
+            <span class="metric-val" id="metricLast">1.08420</span>
+          </div>
+          <div class="metric-box">
+            <span class="metric-label">24h Change</span>
+            <span class="metric-val up" id="metricChange">+0.38%</span>
+          </div>
+          <div class="metric-box">
+            <span class="metric-label">Bid / Ask</span>
+            <span class="metric-val" id="metricSpread">1.08418 / 1.08422</span>
+          </div>
+          <div class="metric-box">
+            <span class="metric-label">24h High / Low</span>
+            <span class="metric-val" id="metricRange">1.08650 / 1.08010</span>
+          </div>
+          <div class="metric-box">
+            <span class="metric-label" id="metricVolLabel">24h Liquidity</span>
+            <span class="metric-val" id="metricVol">$4.82B</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="chart-toolbar">
+        <div class="toolbar-left">
+          <div class="pill-group" id="tfGroup">
+            <button class="pill-btn" data-tf="15M">15M</button>
+            <button class="pill-btn active" data-tf="1H">1H</button>
+            <button class="pill-btn" data-tf="4H">4H</button>
+            <button class="pill-btn" data-tf="1D">1D</button>
+          </div>
+          <div class="pill-group" id="chartTypeGroup">
+            <button class="pill-btn active" data-ctype="candle">Candles</button>
+            <button class="pill-btn" data-ctype="area">Area</button>
+          </div>
+          <button class="pill-btn active" id="smaToggle" style="border:1px solid var(--border-color);">SMA 20</button>
+        </div>
+
+        <div class="toolbar-right">
+          <div class="ohlc-readout" id="ohlcReadout">
+            <span>O: <b id="readO">-</b></span>
+            <span>H: <b id="readH">-</b></span>
+            <span>L: <b id="readL">-</b></span>
+            <span>C: <b id="readC">-</b></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="canvas-container" id="canvasWrapper">
+        <canvas id="marketChart"></canvas>
+      </div>
+    </main>
+
+    <!-- Right Depth, Tape & Calculator -->
+    <aside class="panel right-panel">
+      <div class="panel-header">
+        <span>Level 2 Order Book</span>
+        <span style="color:var(--accent-cyan);">SE MATCHING</span>
+      </div>
+      <div class="ob-section">
+        <div class="ob-header-row">
+          <span>PRICE</span>
+          <span style="text-align:right;">SIZE</span>
+          <span style="text-align:right;">TOTAL</span>
+        </div>
+        <div id="obAsks"></div>
+        <div class="ob-spread" id="obSpreadBox">SPREAD: 0.4 PIPS</div>
+        <div id="obBids"></div>
+      </div>
+
+      <div class="panel-header">
+        <span>Time &amp; Sales (Tape)</span>
+        <span>LIVE EXECUTIONS</span>
+      </div>
+      <div class="tape-scroll" id="tradeTape"></div>
+
+      <div class="panel-header">
+        <span id="calcTitle">FX Position &amp; Conversion</span>
+        <span>INSTANT QUOTE</span>
+      </div>
+      <div class="calc-box">
+        <div class="calc-row">
+          <label><span id="calcInputLabel">Amount (Base Units)</span> <span id="calcUnitHint">1 Lot = 100,000</span></label>
+          <input type="number" id="calcQty" value="10000" min="1" step="any" />
+        </div>
+        <div class="calc-result">
+          <span style="font-size:11px; color:var(--text-secondary);" id="calcOutLabel">Estimated Value (USD)</span>
+          <strong style="font-size:14px; color:#fff;" id="calcOutput">$10,842.00</strong>
+        </div>
+        <div class="order-btns">
+          <button class="btn-buy" id="btnBuy">BUY / LONG</button>
+          <button class="btn-sell" id="btnSell">SELL / SHORT</button>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Exchange Status Footer -->
+  <footer>
+    <div class="footer-group">
+      <span class="status-ok"><span class="pulse-dot"></span> SE DIGITAL MATCHING ENGINE: ONLINE</span>
+      <span>Founder: <strong style="color:#fff;">Steven Kennedy</strong></span>
+    </div>
+    <div class="footer-group">
+      <span id="latencyReadout">Latency: 1.4 ms</span>
+      <span>Session: 24/7 Continuous</span>
+      <span id="utcClock">UTC 00:00:00</span>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // =========================================================================
+    // SE DIGITAL — MARKET DATA ENGINE (Founder: Steven Kennedy)
+    // =========================================================================
+    const ASSETS = [
+      // Currencies & Commodities
+      { symbol: 'EUR/USD', name: 'Euro / US Dollar', cat: 'FX', price: 1.08420, open: 1.08010, decimals: 5, spread: 0.00004, vol: '$4.82B', base: 'EUR', quote: 'USD', volatility: 0.00025 },
+      { symbol: 'GBP/USD', name: 'British Pound / US Dollar', cat: 'FX', price: 1.26850, open: 1.26400, decimals: 5, spread: 0.00006, vol: '$3.15B', base: 'GBP', quote: 'USD', volatility: 0.00032 },
+      { symbol: 'USD/JPY', name: 'US Dollar / Japanese Yen', cat: 'FX', price: 151.420, open: 151.950, decimals: 3, spread: 0.008, vol: '$4.10B', base: 'USD', quote: 'JPY', volatility: 0.035 },
+      { symbol: 'USD/ZAR', name: 'US Dollar / South African Rand', cat: 'FX', price: 17.8450, open: 17.9600, decimals: 4, spread: 0.0045, vol: '$940M', base: 'USD', quote: 'ZAR', volatility: 0.0065 },
+      { symbol: 'AUD/USD', name: 'Australian Dollar / US Dollar', cat: 'FX', price: 0.65480, open: 0.65210, decimals: 5, spread: 0.00005, vol: '$1.85B', base: 'AUD', quote: 'USD', volatility: 0.00028 },
+      { symbol: 'XAU/USD', name: 'Gold Spot / US Dollar', cat: 'FX', price: 2742.50, open: 2718.00, decimals: 2, spread: 0.25, vol: '$6.40B', base: 'XAU', quote: 'USD', volatility: 1.15 },
+
+      // Companies (Equities)
+      { symbol: 'NVDA', name: 'NVIDIA Corporation', cat: 'EQ', price: 142.85, open: 138.40, decimals: 2, spread: 0.02, vol: '48.2M shs', sector: 'Semiconductors', volatility: 0.28 },
+      { symbol: 'AAPL', name: 'Apple Inc.', cat: 'EQ', price: 234.12, open: 232.50, decimals: 2, spread: 0.01, vol: '31.7M shs', sector: 'Consumer Tech', volatility: 0.18 },
+      { symbol: 'MSFT', name: 'Microsoft Corporation', cat: 'EQ', price: 446.90, open: 448.20, decimals: 2, spread: 0.03, vol: '19.4M shs', sector: 'Cloud & AI', volatility: 0.24 },
+      { symbol: 'TSLA', name: 'Tesla, Inc.', cat: 'EQ', price: 348.60, open: 339.10, decimals: 2, spread: 0.04, vol: '64.9M shs', sector: 'EV & Robotics', volatility: 0.55 },
+      { symbol: 'AMZN', name: 'Amazon.com, Inc.', cat: 'EQ', price: 212.45, open: 210.80, decimals: 2, spread: 0.02, vol: '27.1M shs', sector: 'E-Commerce / AWS', volatility: 0.22 },
+      { symbol: 'JPM', name: 'JPMorgan Chase & Co.', cat: 'EQ', price: 241.30, open: 242.15, decimals: 2, spread: 0.02, vol: '11.3M shs', sector: 'Investment Banking', volatility: 0.19 }
+    ];
+
+    // State
+    let selectedSymbol = 'EUR/USD';
+    let filterCategory = 'ALL';
+    let searchQuery = '';
+    let timeframe = '1H';
+    let chartType = 'candle';
+    let showSMA = true;
+    let isLive = true;
+    let tickIntervalMs = 1000;
+    let timerId = null;
+    let hoverIndex = -1;
+
+    // Generate initial historical candles & sparklines for every asset
+    function generateCandles(asset, count = 65) {
+      const candles = [];
+      let current = asset.open;
+      const stepVol = asset.volatility * 2.2;
+      for (let i = 0; i < count; i++) {
+        const isLast = i === count - 1;
+        const open = current;
+        const close = isLast
+          ? asset.price
+          : open + (Math.random() - 0.485) * stepVol;
+        const high = Math.max(open, close) + Math.random() * stepVol * 0.7;
+        const low = Math.min(open, close) - Math.random() * stepVol * 0.7;
+        candles.push({
+          open: Number(open.toFixed(asset.decimals)),
+          high: Number(high.toFixed(asset.decimals)),
+          low: Number(low.toFixed(asset.decimals)),
+          close: Number(close.toFixed(asset.decimals)),
+          time: Date.now() - (count - i) * 3600000
+        });
+        current = close;
+      }
+      return candles;
+    }
+
+    ASSETS.forEach(a => {
+      a.candles = generateCandles(a, 65);
+      a.high24 = Math.max(...a.candles.map(c => c.high));
+      a.low24 = Math.min(...a.candles.map(c => c.low));
+      a.lastDirection = 0;
+    });
+
+    function getSelectedAsset() {
+      return ASSETS.find(a => a.symbol === selectedSymbol) || ASSETS[0];
+    }
+
+    function formatPrice(val, decimals) {
+      return Number(val).toFixed(decimals);
+    }
+
+    function pctChange(asset) {
+      return ((asset.price - asset.open) / asset.open) * 100;
+    }
+
+    // Build inline SVG sparkline
+    function renderSparklineSVG(candles, isUp) {
+      const recent = candles.slice(-20).map(c => c.close);
+      const min = Math.min(...recent);
+      const max = Math.max(...recent);
+      const span = max - min || 1;
+      const w = 60, h = 22;
+      const pts = recent.map((v, idx) => {
+        const x = (idx / (recent.length - 1)) * w;
+        const y = h - ((v - min) / span) * (h - 4) - 2;
+        return `${x.toFixed(1)},${y.toFixed(1)}`;
+      }).join(' ');
+      const stroke = isUp ? '#10b981' : '#ef4444';
+      return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">
+        <polyline fill="none" stroke="${stroke}" stroke-width="1.5" points="${pts}" />
+      </svg>`;
+    }
+
+    // Render Watchlist
+    function renderWatchlist() {
+      const container = document.getElementById('watchlistContainer');
+      const filtered = ASSETS.filter(a => {
+        const matchesCat = filterCategory === 'ALL' || a.cat === filterCategory;
+        const q = searchQuery.toLowerCase();
+        const matchesQuery = a.symbol.toLowerCase().includes(q) || a.name.toLowerCase().includes(q);
+        return matchesCat && matchesQuery;
+      });
+
+      document.getElementById('assetCount').textContent = `${filtered.length} Instruments`;
+
+      container.innerHTML = filtered.map(a => {
+        const chg = pctChange(a);
+        const isUp = chg >= 0;
+        const flashClass = a.lastDirection === 1 ? 'flash-up' : (a.lastDirection === -1 ? 'flash-down' : '');
+        return `
+          <div class="asset-row ${a.symbol === selectedSymbol ? 'selected' : ''}" data-sym="${a.symbol}">
+            <div>
+              <div class="asset-sym">${a.symbol} <span class="asset-tag">${a.cat}</span></div>
+              <div class="asset-name">${a.name}</div>
+            </div>
+            <div>${renderSparklineSVG(a.candles, isUp)}</div>
+            <div class="asset-price-col">
+              <div class="asset-price ${flashClass}">${formatPrice(a.price, a.decimals)}</div>
+              <div class="asset-chg ${isUp ? 'up' : 'down'}">${isUp ? '+' : ''}${chg.toFixed(2)}%</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      container.querySelectorAll('.asset-row').forEach(row => {
+        row.addEventListener('click', () => {
+          selectedSymbol = row.dataset.sym;
+          hoverIndex = -1;
+          updateCalculatorDefaults();
+          renderAll();
+        });
+      });
+    }
+
+    // Render Scrolling Ticker Tape
+    function renderTickerTape() {
+      const track = document.getElementById('tickerTrack');
+      const itemsHTML = ASSETS.map(a => {
+        const chg = pctChange(a);
+        const isUp = chg >= 0;
+        return `
+          <div class="ticker-item" onclick="selectFromTicker('${a.symbol}')">
+            <strong style="color:#fff;">${a.symbol}</strong>
+            <span style="color:var(--text-secondary);">${formatPrice(a.price, a.decimals)}</span>
+            <span class="${isUp ? 'up' : 'down'}">${isUp ? '▲' : '▼'} ${Math.abs(chg).toFixed(2)}%</span>
+          </div>
+        `;
+      }).join('');
+      track.innerHTML = itemsHTML + itemsHTML;
+    }
+
+    window.selectFromTicker = function(sym) {
+      selectedSymbol = sym;
+      updateCalculatorDefaults();
+      renderAll();
+    };
+
+    // Update Center Banner & Metrics
+    function renderBanner() {
+      const a = getSelectedAsset();
+      const chg = pctChange(a);
+      const isUp = chg >= 0;
+      const bid = a.price - a.spread / 2;
+      const ask = a.price + a.spread / 2;
+
+      document.getElementById('activeSymbol').textContent = a.symbol;
+      document.getElementById('activeName').textContent = a.cat === 'FX'
+        ? `${a.name} • Spot Currency Market`
+        : `${a.name} • ${a.sector} Equity`;
+
+      const lastEl = document.getElementById('metricLast');
+      lastEl.textContent = formatPrice(a.price, a.decimals);
+      lastEl.className = `metric-val ${isUp ? 'up' : 'down'}`;
+
+      const chgEl = document.getElementById('metricChange');
+      chgEl.textContent = `${isUp ? '+' : ''}${chg.toFixed(2)}%`;
+      chgEl.className = `metric-val ${isUp ? 'up' : 'down'}`;
+
+      document.getElementById('metricSpread').textContent = `${formatPrice(bid, a.decimals)} / ${formatPrice(ask, a.decimals)}`;
+      document.getElementById('metricRange').textContent = `${formatPrice(a.high24, a.decimals)} / ${formatPrice(a.low24, a.decimals)}`;
+      document.getElementById('metricVolLabel').textContent = a.cat === 'FX' ? '24h Liquidity' : '24h Volume';
+      document.getElementById('metricVol').textContent = a.vol;
+    }
+
+    // Render Order Book & Time/Sales
+    function renderOrderBook() {
+      const a = getSelectedAsset();
+      const asksEl = document.getElementById('obAsks');
+      const bidsEl = document.getElementById('obBids');
+      const step = a.spread || Math.pow(10, -a.decimals);
+
+      let asksHTML = '';
+      let cumAsk = 0;
+      const askRows = [];
+      for (let i = 1; i <= 5; i++) {
+        const px = a.price + step * i * 0.8;
+        const sz = a.cat === 'FX' ? (Math.random() * 4.5 + 0.5).toFixed(2) + 'M' : Math.floor(Math.random() * 850 + 50);
+        cumAsk += parseFloat(sz);
+        askRows.unshift({ px, sz, cum: cumAsk, pct: Math.min(100, i * 18 + Math.random() * 15) });
+      }
+      asksHTML = askRows.map(r => `
+        <div class="ob-row">
+          <div class="ob-depth" style="background:var(--red); width:${r.pct}%;"></div>
+          <span class="down">${formatPrice(r.px, a.decimals)}</span>
+          <span style="text-align:right;">${r.sz}</span>
+          <span style="text-align:right; color:var(--text-secondary);">${a.cat === 'FX' ? r.cum.toFixed(1) + 'M' : Math.floor(r.cum)}</span>
+        </div>
+      `).join('');
+
+      let bidsHTML = '';
+      let cumBid = 0;
+      for (let i = 1; i <= 5; i++) {
+        const px = a.price - step * i * 0.8;
+        const sz = a.cat === 'FX' ? (Math.random() * 4.5 + 0.5).toFixed(2) + 'M' : Math.floor(Math.random() * 850 + 50);
+        cumBid += parseFloat(sz);
+        const pct = Math.min(100, i * 18 + Math.random() * 15);
+        bidsHTML += `
+          <div class="ob-row">
+            <div class="ob-depth" style="background:var(--green); width:${pct}%;"></div>
+            <span class="up">${formatPrice(px, a.decimals)}</span>
+            <span style="text-align:right;">${sz}</span>
+            <span style="text-align:right; color:var(--text-secondary);">${a.cat === 'FX' ? cumBid.toFixed(1) + 'M' : Math.floor(cumBid)}</span>
+          </div>
+        `;
+      }
+
+      asksEl.innerHTML = asksHTML;
+      bidsEl.innerHTML = bidsHTML;
+      document.getElementById('obSpreadBox').textContent = `SPREAD: ${formatPrice(a.spread, a.decimals)}`;
+    }
+
+    function pushTradeTape() {
+      const a = getSelectedAsset();
+      const tapeEl = document.getElementById('tradeTape');
+      const isBuy = Math.random() >= 0.48;
+      const now = new Date();
+      const timeStr = now.toTimeString().split(' ')[0];
+      const size = a.cat === 'FX'
+        ? `${(Math.random() * 1.8 + 0.1).toFixed(2)}M`
+        : `${Math.floor(Math.random() * 400 + 10)} shs`;
+
+      const row = document.createElement('div');
+      row.className = 'tape-row';
+      row.innerHTML = `
+        <span class="${isBuy ? 'up' : 'down'}">${formatPrice(a.price, a.decimals)}</span>
+        <span style="text-align:right;">${size}</span>
+        <span style="text-align:right; color:var(--text-muted);">${timeStr}</span>
+      `;
+      tapeEl.prepend(row);
+      while (tapeEl.children.length > 22) {
+        tapeEl.removeChild(tapeEl.lastChild);
+      }
+    }
+
+    // Calculator
+    function updateCalculatorDefaults() {
+      const a = getSelectedAsset();
+      const qtyInput = document.getElementById('calcQty');
+      if (a.cat === 'FX') {
+        document.getElementById('calcTitle').textContent = `FX Converter (${a.symbol})`;
+        document.getElementById('calcInputLabel').textContent = `Amount (${a.base})`;
+        document.getElementById('calcUnitHint').textContent = '1 Mini Lot = 10,000';
+        document.getElementById('calcOutLabel').textContent = `Converted (${a.quote})`;
+        qtyInput.value = 10000;
+      } else {
+        document.getElementById('calcTitle').textContent = `Equity Position (${a.symbol})`;
+        document.getElementById('calcInputLabel').textContent = 'Share Quantity';
+        document.getElementById('calcUnitHint').textContent = '0.00% Commission';
+        document.getElementById('calcOutLabel').textContent = 'Notional Value (USD)';
+        qtyInput.value = 25;
+      }
+      computeCalculator();
+    }
+
+    function computeCalculator() {
+      const a = getSelectedAsset();
+      const qty = parseFloat(document.getElementById('calcQty').value) || 0;
+      const total = qty * a.price;
+      const prefix = a.cat === 'FX' ? `${a.quote} ` : '$';
+      document.getElementById('calcOutput').textContent = `${prefix}${total.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+    }
+
+    // =========================================================================
+    // HTML5 CANVAS FINANCIAL CHART
+    // =========================================================================
+    function drawChart() {
+      const canvas = document.getElementById('marketChart');
+      const wrapper = document.getElementById('canvasWrapper');
+      const dpr = window.devicePixelRatio || 1;
+      const rect = wrapper.getBoundingClientRect();
+
+      canvas.width = rect.width * dpr;
+      canvas.height = rect.height * dpr;
+      const ctx = canvas.getContext('2d');
+      ctx.scale(dpr, dpr);
+
+      const W = rect.width;
+      const H = rect.height;
+      const padLeft = 14;
+      const padRight = 72;
+      const padTop = 18;
+      const padBottom = 26;
+      const plotW = W - padLeft - padRight;
+      const plotH = H - padTop - padBottom;
+
+      ctx.clearRect(0, 0, W, H);
+
+      const asset = getSelectedAsset();
+      const candles = asset.candles;
+      if (!candles.length) return;
+
+      let minP = Infinity, maxP = -Infinity;
+      candles.forEach(c => {
+        if (c.low < minP) minP = c.low;
+        if (c.high > maxP) maxP = c.high;
+      });
+      const margin = (maxP - minP) * 0.08 || 0.001;
+      minP -= margin;
+      maxP += margin;
+      const range = maxP - minP;
+
+      const yForPrice = p => padTop + ((maxP - p) / range) * plotH;
+      const stepX = plotW / candles.length;
+
+      // Grid lines & Price Axis
+      ctx.strokeStyle = '#182234';
+      ctx.lineWidth = 1;
+      ctx.font = '11px JetBrains Mono, monospace';
+      ctx.fillStyle = '#687996';
+      ctx.textAlign = 'left';
+
+      const gridRows = 6;
+      for (let i = 0; i <= gridRows; i++) {
+        const y = padTop + (plotH / gridRows) * i;
+        const priceVal = maxP - (range / gridRows) * i;
+        ctx.beginPath();
+        ctx.moveTo(padLeft, y);
+        ctx.lineTo(W - padRight, y);
+        ctx.stroke();
+
+        ctx.fillText(formatPrice(priceVal, asset.decimals), W - padRight + 8, y + 4);
+      }
+
+      // Vertical time grid
+      for (let i = 0; i < candles.length; i += 10) {
+        const x = padLeft + i * stepX + stepX / 2;
+        ctx.beginPath();
+        ctx.moveTo(x, padTop);
+        ctx.lineTo(x, padTop + plotH);
+        ctx.stroke();
+
+        const d = new Date(candles[i].time);
+        const label = `${String(d.getHours()).padStart(2, '0')}:00`;
+        ctx.fillText(label, x - 14, H - 8);
+      }
+
+      // Draw Area or Candlesticks
+      if (chartType === 'area') {
+        const grad = ctx.createLinearGradient(0, padTop, 0, padTop + plotH);
+        grad.addColorStop(0, 'rgba(6, 182, 212, 0.32)');
+        grad.addColorStop(1, 'rgba(6, 182, 212, 0.0)');
+
+        ctx.beginPath();
+        candles.forEach((c, i) => {
+          const x = padLeft + i * stepX + stepX / 2;
+          const y = yForPrice(c.close);
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        });
+        ctx.strokeStyle = '#06b6d4';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        ctx.lineTo(padLeft + (candles.length - 1) * stepX + stepX / 2, padTop + plotH);
+        ctx.lineTo(padLeft + stepX / 2, padTop + plotH);
+        ctx.closePath();
+        ctx.fillStyle = grad;
+        ctx.fill();
+      } else {
+        const candleW = Math.max(3, stepX * 0.62);
+        candles.forEach((c, i) => {
+          const xCenter = padLeft + i * stepX + stepX / 2;
+          const isBull = c.close >= c.open;
+          const color = isBull ? '#10b981' : '#ef4444';
+
+          // Wick
+          ctx.strokeStyle = color;
+          ctx.lineWidth = 1.2;
+          ctx.beginPath();
+          ctx.moveTo(xCenter, yForPrice(c.high));
+          ctx.lineTo(xCenter, yForPrice(c.low));
+          ctx.stroke();
+
+          // Body
+          const yOpen = yForPrice(c.open);
+          const yClose = yForPrice(c.close);
+          const bodyTop = Math.min(yOpen, yClose);
+          const bodyH = Math.max(1.5, Math.abs(yClose - yOpen));
+          ctx.fillStyle = color;
+          ctx.fillRect(xCenter - candleW / 2, bodyTop, candleW, bodyH);
+        });
+      }
+
+      // Optional SMA 20 Overlay
+      if (showSMA) {
+        ctx.beginPath();
+        ctx.strokeStyle = '#f59e0b';
+        ctx.lineWidth = 1.5;
+        let started = false;
+        for (let i = 19; i < candles.length; i++) {
+          let sum = 0;
+          for (let j = 0; j < 20; j++) sum += candles[i - j].close;
+          const sma = sum / 20;
+          const x = padLeft + i * stepX + stepX / 2;
+          const y = yForPrice(sma);
+          if (!started) {
+            ctx.moveTo(x, y);
+            started = true;
+          } else {
+            ctx.lineTo(x, y);
+          }
+        }
+        ctx.stroke();
+      }
+
+      // Live Current Price Line & Tag
+      const lastCandle = candles[candles.length - 1];
+      const liveY = yForPrice(asset.price);
+      const isBullLive = asset.price >= lastCandle.open;
+      const liveColor = isBullLive ? '#10b981' : '#ef4444';
+
+      ctx.setLineDash([4, 4]);
+      ctx.strokeStyle = liveColor;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(padLeft, liveY);
+      ctx.lineTo(W - padRight, liveY);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      ctx.fillStyle = liveColor;
+      ctx.fillRect(W - padRight + 2, liveY - 9, padRight - 6, 18);
+      ctx.fillStyle = '#fff';
+      ctx.font = 'bold 11px JetBrains Mono, monospace';
+      ctx.fillText(formatPrice(asset.price, asset.decimals), W - padRight + 6, liveY + 4);
+
+      // Crosshair Hover Inspection
+      const inspectIdx = hoverIndex >= 0 && hoverIndex < candles.length ? hoverIndex : candles.length - 1;
+      const c = candles[inspectIdx];
+      document.getElementById('readO').textContent = formatPrice(c.open, asset.decimals);
+      document.getElementById('readH').textContent = formatPrice(c.high, asset.decimals);
+      document.getElementById('readL').textContent = formatPrice(c.low, asset.decimals);
+      document.getElementById('readC').textContent = formatPrice(c.close, asset.decimals);
+
+      if (hoverIndex >= 0 && hoverIndex < candles.length) {
+        const hx = padLeft + hoverIndex * stepX + stepX / 2;
+        const hy = yForPrice(c.close);
+        ctx.strokeStyle = 'rgba(255,255,255,0.28)';
+        ctx.setLineDash([3, 3]);
+        ctx.beginPath();
+        ctx.moveTo(hx, padTop);
+        ctx.lineTo(hx, padTop + plotH);
+        ctx.moveTo(padLeft, hy);
+        ctx.lineTo(W - padRight, hy);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+    }
+
+    // =========================================================================
+    // SIMULATION TICK LOOP
+    // =========================================================================
+    function simulateMarketTick() {
+      ASSETS.forEach(a => {
+        const delta = (Math.random() - 0.495) * a.volatility;
+        const prev = a.price;
+        a.price = Math.max(0.0001, Number((a.price + delta).toFixed(a.decimals)));
+        a.lastDirection = a.price > prev ? 1 : (a.price < prev ? -1 : 0);
+
+        if (a.price > a.high24) a.high24 = a.price;
+        if (a.price < a.low24) a.low24 = a.price;
+
+        const lastCandle = a.candles[a.candles.length - 1];
+        lastCandle.close = a.price;
+        if (a.price > lastCandle.high) lastCandle.high = a.price;
+        if (a.price < lastCandle.low) lastCandle.low = a.price;
+      });
+
+      document.getElementById('latencyReadout').textContent = `Latency: ${(1.1 + Math.random() * 0.7).toFixed(1)} ms`;
+      renderAll();
+      pushTradeTape();
+    }
+
+    function renderAll() {
+      renderWatchlist();
+      renderTickerTape();
+      renderBanner();
+      renderOrderBook();
+      computeCalculator();
+      drawChart();
+    }
+
+    function restartTimer() {
+      if (timerId) clearInterval(timerId);
+      if (isLive) {
+        timerId = setInterval(simulateMarketTick, tickIntervalMs);
+      }
+    }
+
+    // Toast notification
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 3200);
+    }
+
+    // Event Listeners
+    document.getElementById('searchInput').addEventListener('input', e => {
+      searchQuery = e.target.value;
+      renderWatchlist();
+    });
+
+    document.querySelectorAll('#categoryFilter .pill-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#categoryFilter .pill-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        filterCategory = btn.dataset.cat;
+        renderWatchlist();
+      });
+    });
+
+    document.querySelectorAll('#speedControl .pill-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#speedControl .pill-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        tickIntervalMs = parseInt(btn.dataset.speed, 10);
+        restartTimer();
+      });
+    });
+
+    document.getElementById('liveToggle').addEventListener('click', () => {
+      isLive = !isLive;
+      const btn = document.getElementById('liveToggle');
+      const lbl = document.getElementById('liveLabel');
+      btn.classList.toggle('paused', !isLive);
+      lbl.textContent = isLive ? 'LIVE FEED' : 'PAUSED';
+      restartTimer();
+    });
+
+    document.querySelectorAll('#tfGroup .pill-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#tfGroup .pill-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        timeframe = btn.dataset.tf;
+        const a = getSelectedAsset();
+        a.candles = generateCandles(a, 65);
+        drawChart();
+      });
+    });
+
+    document.querySelectorAll('#chartTypeGroup .pill-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#chartTypeGroup .pill-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        chartType = btn.dataset.ctype;
+        drawChart();
+      });
+    });
+
+    document.getElementById('smaToggle').addEventListener('click', e => {
+      showSMA = !showSMA;
+      e.target.classList.toggle('active', showSMA);
+      drawChart();
+    });
+
+    document.getElementById('calcQty').addEventListener('input', computeCalculator);
+
+    document.getElementById('btnBuy').addEventListener('click', () => {
+      const a = getSelectedAsset();
+      const qty = document.getElementById('calcQty').value;
+      showToast(`SE Digital Order Routed: BUY ${qty} ${a.symbol} @ ${formatPrice(a.price, a.decimals)}`);
+    });
+
+    document.getElementById('btnSell').addEventListener('click', () => {
+      const a = getSelectedAsset();
+      const qty = document.getElementById('calcQty').value;
+      showToast(`SE Digital Order Routed: SELL ${qty} ${a.symbol} @ ${formatPrice(a.price, a.decimals)}`);
+    });
+
+    // Canvas Mouse Hover
+    const chartCanvas = document.getElementById('marketChart');
+    chartCanvas.addEventListener('mousemove', e => {
+      const rect = chartCanvas.getBoundingClientRect();
+      const x = e.clientX - rect.left - 14;
+      const plotW = rect.width - 14 - 72;
+      const a = getSelectedAsset();
+      const idx = Math.floor((x / plotW) * a.candles.length);
+      hoverIndex = (idx >= 0 && idx < a.candles.length) ? idx : -1;
+      drawChart();
+    });
+
+    chartCanvas.addEventListener('mouseleave', () => {
+      hoverIndex = -1;
+      drawChart();
+    });
+
+    window.addEventListener('resize', drawChart);
+
+    // UTC Clock
+    setInterval(() => {
+      const now = new Date();
+      document.getElementById('utcClock').textContent = 'UTC ' + now.toUTCString().split(' ')[4];
+    }, 1000);
+
+    // Initial Boot
+    for (let i = 0; i < 8; i++) pushTradeTape();
+    updateCalculatorDefaults();
+    renderAll();
+    restartTimer();
+  </script>
+</body>
+</html>
